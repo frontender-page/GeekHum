@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>GeekHum - научись говорить со сверстниками</title>
+    <link rel="stylesheet" href="/static/adaptive.css">
+
+    <script src="https://unpkg.com/htmx.org@1.9.10"></script>
+    <link rel="stylesheet" href="{{ url_for('static', path='/style.css') }}">
+</head>
+<body>
+    <style>
+        /* --- ОБЩИЙ АДАПТИВ ДЛЯ ГЛАВНОЙ --- */
+
+@media screen and (max-width: 768px) {
+    /* 1. Общая секция (убираем лишние отступы фона) */
+    .cta-section {
+        padding: 40px 10px !important;
+        width: 100% !important;
+        overflow: hidden !important;
+    }
+
+    /* 2. Сама карточка (розовый блок) */
+    /* Используем цепочку классов для силы селектора */
+    section.cta-section div.cta-card {
+        display: flex !important;
+        flex-direction: column !important; /* Ставим в столбик */
+        align-items: center !important;    /* Центрируем содержимое */
+        justify-content: center !important;
+        text-align: center !important;
+        
+        width: 100% !important;
+        max-width: 95% !important;
+        margin: 0 auto !important;
+        padding: 40px 20px !important;
+        
+        /* Сброс возможных ПК-хаков */
+        position: relative !important;
+        left: 0 !important;
+        right: 0 !important;
+        height: auto !important;
+        box-sizing: border-box !important;
+    }
+
+    /* 3. Блок с текстом внутри */
+    .cta-card .cta-text {
+        width: 100% !important;
+        margin: 0 0 25px 0 !important; /* Отступ только снизу, до кнопки */
+        padding: 0 !important;
+    }
+
+    .cta-card .cta-text h3 {
+        font-size: 1.6rem !important;
+        line-height: 1.2 !important;
+        margin-bottom: 10px !important;
+    }
+
+    /* 4. Контейнер кнопки (черная область на твоем скрине) */
+    .cta-card .cta-btn-container {
+        width: 100% !important;
+        display: flex !important;
+        justify-content: center !important;
+        align-items: center !important;
+        
+        /* СБРОС: то что могло держать кнопку справа */
+        position: static !important; 
+        margin: 0 !important;
+        padding: 0 !important;
+        right: auto !important;
+        transform: none !important;
+    }
+
+    /* 5. Сама кнопка "Начать" */
+    /* Максимально специфичный путь, чтобы перебить другой файл */
+    section.cta-section .cta-card .cta-btn-container .btn-black {
+        display: block !important;
+        width: 100% !important;
+        max-width: 260px !important; /* Чтобы не была на весь экран */
+        
+        /* СБРОС ПОЗИЦИОНИРОВАНИЯ */
+        position: static !important;
+        float: none !important;
+        margin: 0 auto !important;
+        
+        /* Стили вида */
+        padding: 16px 30px !important;
+        font-size: 1.1rem !important;
+        text-align: center !important;
+        border-radius: 50px !important;
+        
+        /* Убираем любые сдвиги из других файлов */
+        transform: none !important;
+        right: auto !important;
+        left: auto !important;
+        top: auto !important;
+    }
+}
+
+    </style>
+
+    
+    <section class="hero-section">
+        <nav class="navbar">
+            <div class="logo">Geekhum</div>
+            <ul class="nav-links">
+                <li><a href="/">Главная</a></li>
+                <li><a href="/api-docs">API</a></li>
+                <li><a href="/contacts">Контакты</a></li>
+                <li><a href="#case">Про нас</a></li>
+            </ul>
+            <div class="auth-buttons">
+                {% if is_auth %}
+                <a href="/profile" class="sign-up">Личный кабинет</a>
+                {% else %}
+                <a href="/login" class="sign-in">Войти</a>
+                <a href="/register" class="sign-up">Зарегистрироваться</a>
+                {% endif %}
+            </div>
+        </nav>
+
+        <div class="hero-content">
+            <div class="hero-text">
+                <h1 class="gradient-text">GeekHum: Цифровой Агрессор</h1>
+                <p>Твой личный терминал для доминирования в спорах. Мы научили Llama 3.3 разносить аргументы в щепки и генерировать такие панчи, после которых твои друзья удалят соцсети. Хватит терпеть — начинай атаку.</p>
+                
+                <div class="input-group">
+                    <input type="text" placeholder="Введи свой ник">
+                    <a href="/register" style="text-decoration: none;">
+                        <button class="btn-get-started">Начать</button>
+                    </a>
+                </div>
+                <div class="users-stat">
+                    <div class="user-avatars">
+                        <img src="https://i.pravatar.cc/100?u=1" alt="u1">
+                        <img src="https://i.pravatar.cc/100?u=2" alt="u2">
+                        <img src="https://i.pravatar.cc/100?u=3" alt="u3">
+                        <img src="https://i.pravatar.cc/100?u=4" alt="u4">
+                    </div>
+                    <p>Более 1,600 людей считают сервис полезным</p>
+                </div>
+            </div>
+
+            <div class="hero-image">
+                <div class="ai-face-glow">
+                    <img src="/static/images/ai.png" alt="Hero-img" style="width: 80%;">
+                </div>
+            </div>
+        </div>
+
+        <div class="partners">
+            <span>Google</span>
+            <span>Slack</span>
+            <span>Atlassian</span>
+            <span>Dropbox</span>
+            <span>Shopify</span>
+        </div>
+    </section>
+
+    <section class="about-section" id="about">
+        <div class="about-container">
+            <div class="about-header">
+                <h2>Что такое GeekHum?</h2>
+                <p style="color: #81AFDD; max-width: 600px;">
+                    Мы создаем будущее, основываясь на знаниях. Проект <strong>Geekhub</strong> является важной частью нашей экосистемы обучения и развития.
+                </p>
+            </div>
+
+            <div class="about-grid">
+                <div class="card">
+                    <h3>Geekhum</h3>
+                    <p>Надоело, что друзья выигрывают в спорах? GeekHum — это твой легальный чит-код в сети. Мы объединили мощь нейросетей, чтобы создать идеальную машину для роаста. Мы не учим дружить, мы учим доминировать.</p>
+                </div>
+                <div class="card">
+                    <h3>Нужно больше запросов?</h3>
+                    <p>Опишите причину, для чего вам нужно больше запросов в день. Когда модерация одобрит ваше письмо, вам начислятся дополнительные лимиты.</p>
+                </div>
+                <div class="card">
+                    <h3>Условия пользования</h3>
+                    <p>Чтобы использовать нашу программу, вам достаточно просто зарегистрироваться. Пользование абсолютно бесплатно, 100 запросов в день на каждого человека.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="cta-section">
+        <div class="cta-card">
+            <div class="cta-text">
+                <p>Используй GeekHub прямо сейчас</p>
+                <h3>Зарегистрируйся и начинай использовать новейший GeekHum</h3>
+                <span class="cta-subtext">Бесплатно. 100 запросов в день.</span>
+            </div>
+            <div class="cta-btn-container">
+                <a href="/register" class="btn-black">Начать</a>
+            </div>
+        </div>
+    </section>
+    
+
+</body>
+</html>
+
+
+
+
+
+
+
+
+
+
+
+
+
+    

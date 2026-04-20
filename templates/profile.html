@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>GeekHum | Terminal</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <link rel="stylesheet" href="/static/adaptive.css">
+
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --bg-body: #050a14;
+            --bg-sidebar: #070e1b;
+            --accent: #ff4d30;
+            --accent-soft: rgba(255, 77, 48, 0.1);
+            --text-main: #ffffff;
+            --text-dim: #8a99b1;
+            --border: #1a2436;
+        }
+
+        body {
+            margin: 0; background: var(--bg-body); color: var(--text-main);
+            font-family: 'Inter', sans-serif; display: flex; height: 100vh; overflow: hidden;
+        }
+
+        /* SIDEBAR — ЗАФИКСИРОВАН */
+        .sidebar {
+            width: 260px; min-width: 260px; max-width: 260px;
+            background: var(--bg-sidebar); border-right: 1px solid var(--border);
+            display: flex; flex-direction: column; flex-shrink: 0; height: 100vh;
+        }
+        .sidebar-header { padding: 30px 20px; border-bottom: 1px solid var(--border); }
+        .brand { font-size: 24px; font-weight: 800; letter-spacing: -1px; margin-bottom: 30px; }
+        .role-label { color: var(--accent); font-size: 11px; font-weight: 900; text-transform: uppercase; letter-spacing: 1.5px; }
+        .user-name { font-size: 20px; margin: 5px 0 0 0; font-weight: 700; }
+
+        .nav-links { flex: 1; padding: 25px 15px; display: flex; flex-direction: column; gap: 5px; }
+        .nav-link { text-decoration: none; color: inherit; }
+        .nav-item {
+            padding: 14px 18px; border-radius: 8px; display: flex; align-items: center;
+            gap: 12px; color: var(--text-dim); cursor: pointer; transition: 0.2s; font-size: 14px; font-weight: 600;
+        }
+        .nav-item:hover, .nav-item.active { background: var(--accent-soft); color: var(--accent); }
+
+        /* MAIN PANEL */
+        .main-panel { flex: 1; padding: 50px; overflow-y: auto; min-width: 0; }
+        .title-row { margin-bottom: 40px; }
+        .title-row h2 { font-size: 32px; font-weight: 800; margin: 0; }
+        .terminal-box {
+            background: #091221; border: 1px solid var(--border); padding: 30px;
+            border-radius: 16px; margin-bottom: 40px; position: relative; overflow: hidden;
+        }
+        .terminal-box::before { content: ''; position: absolute; top: 0; left: 0; width: 4px; height: 100%; background: var(--accent); }
+        .count-display { font-size: 64px; font-weight: 900; color: #fff; }
+        .btn-attack {
+            background: var(--accent); color: #fff; border: none; padding: 16px 32px;
+            border-radius: 12px; font-weight: 800; cursor: pointer; text-transform: uppercase;
+        }
+        .ach-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 20px; }
+        .ach-card { background: #091221; border: 1px solid var(--border); padding: 20px; border-radius: 12px; opacity: 0.3; filter: grayscale(1); }
+        .ach-card.unlocked { opacity: 1; filter: grayscale(0); border-color: var(--accent); }
+    </style>
+</head>
+<body>
+    <aside class="sidebar">
+        <div class="sidebar-header">
+            <div class="brand">GeekHum</div>
+            <div class="user-info">
+                <div class="role-label">{{ role | default('USER') }}</div>
+                <h1 class="user-name">{{ username | default('Кирюха') }}</h1>
+            </div>
+        </div>
+         <div class="burger-menu" onclick="toggleSidebar()">
+    <span></span>
+    <span></span>
+    <span></span>
+</div>
+        <nav class="nav-links">
+            <a href="/profile" class="nav-link"><div class="nav-item active"><i class="fa-solid fa-ghost"></i> Терминал</div></a>
+            <a href="/chat" class="nav-link"><div class="nav-item"><i class="fa-solid fa-bolt"></i> Атаки Llama 3.3</div></a>
+            <a href="/achievements" class="nav-link"><div class="nav-item"><i class="fa-solid fa-trophy"></i> Достижения</div></a>
+                                    <a href="/armory" class="nav-link"><div class="nav-item"><i class="fa-solid fa-trophy"></i> Килчаты</div></a>
+
+{% if role in ['admin', 'Dev'] %}
+            <a href="/control" class="nav-link"><div class="nav-item"><i class="fa-solid fa-skull"></i> Админ-панель</div></a>
+            {% endif %}
+            <a href="/developers" class="nav-link"><div class="nav-item"><i class="fa-solid fa-code"></i> API </div></a>
+            <a href="/logout" class="nav-link" style="margin-top: auto;"><div class="nav-item" style="color: var(--accent);"><i class="fa-solid fa-right-from-bracket"></i> Выход</div></a>
+        </nav>
+    </aside>
+
+    <main class="main-panel">
+        <div class="title-row">
+            <h2>Рабочая зона Агрессора</h2>
+            <p>Управляй нейросетью и доминируй в спорах.</p>
+        </div>
+        <div class="terminal-box">
+            <div style="font-size: 12px; text-transform: uppercase; color: var(--text-dim); letter-spacing: 2px;">Сгенерировано панчей</div>
+            <div class="count-display" id="counter" data-real-count="{{ requests_count }}">{{ requests_count }}</div>
+            <a href="/chat" style="text-decoration: none;"><button class="btn-attack" onclick="launchAttack()"><i class="fa-solid fa-gun"></i> Начать атаку</button></a>
+        </div>
+        <div class="ach-section">
+            <h3 style="text-transform: uppercase; letter-spacing: 1px;">Статус достижений</h3>
+            <div class="ach-grid">
+                <div class="ach-card" id="ach1"><div class="ach-text"><h4>Первая кровь</h4><p>5 запросов</p></div></div>
+                <div class="ach-card" id="ach2"><div class="ach-text"><h4>Цифровой токсик</h4><p>25 запросов</p></div></div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+    // JS берет данные из атрибута, и никаких ошибок в редакторе!
+    const counterEl = document.getElementById('counter');
+    const realCount = parseInt(counterEl.getAttribute('data-real-count')) || 0;
+    
+    if (realCount >= 5) document.getElementById('ach1').classList.add('unlocked');
+    if (realCount >= 25) document.getElementById('ach2').classList.add('unlocked');
+    if (realCount >= 100) document.getElementById('ach3').classList.add('unlocked');
+    function toggleSidebar() {
+    const sidebar = document.querySelector('.sidebar');
+    sidebar.classList.toggle('active');
+}
+
+// Закрывать сайдбар при клике на любой пункт меню (чтобы не мешал)
+document.querySelectorAll('.sidebar a, .sidebar button').forEach(item => {
+    item.addEventListener('click', () => {
+        document.querySelector('.sidebar').classList.remove('active');
+    });
+});
+</script>
+</html>

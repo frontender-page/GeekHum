@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Geekhum | Контакты</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <link rel="stylesheet" href="{{ url_for('static', path='/style.css') }}">
+    <link rel="stylesheet" href="/static/adaptive.css">
+
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        .page-wrapper {
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        .contacts-container {
+            display: flex;
+            flex-direction: row; /* Раскладываем вширь: форма слева, инфа справа */
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 4rem;
+            width: 95%;
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 4rem 2rem;
+        }
+
+        .contact-info {
+            flex: 1;
+            text-align: left;
+        }
+
+        .title {
+            font-size: 4rem;
+            font-weight: 900;
+            background: linear-gradient(89.97deg, #AE67FA 1.84%, #F49867 102.67%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 1.5rem;
+            letter-spacing: -2px;
+        }
+
+        .subtitle {
+            color: #81AFDD;
+            font-size: 1.2rem;
+            margin-bottom: 3rem;
+            line-height: 1.5;
+        }
+
+        /* Форма обратной связи */
+        .contact-form {
+            flex: 1;
+            background: #050b16;
+            border: 1px solid rgba(129, 175, 221, 0.1);
+            border-radius: 12px;
+            padding: 2.5rem;
+            box-shadow: 0 30px 80px rgba(0,0,0,0.5);
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-group label {
+            display: block;
+            color: #AE67FA;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+            font-size: 0.9rem;
+            text-transform: uppercase;
+        }
+
+        .form-group input, .form-group textarea {
+            width: 100%;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(129, 175, 221, 0.2);
+            border-radius: 6px;
+            padding: 1rem;
+            color: white;
+            font-family: 'Inter', sans-serif;
+            outline: none;
+            transition: 0.3s;
+        }
+
+        .form-group input:focus, .form-group textarea:focus {
+            border-color: #F49867;
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .submit-btn {
+            width: 100%;
+            background: #FF4820;
+            color: white;
+            border: none;
+            padding: 1.2rem;
+            border-radius: 6px;
+            font-weight: 900;
+            font-size: 1.1rem;
+            cursor: pointer;
+            transition: 0.3s;
+            box-shadow: 0 10px 25px rgba(255, 72, 32, 0.2);
+        }
+
+        .submit-btn:hover {
+            transform: scale(1.02);
+            box-shadow: 0 15px 35px rgba(255, 72, 32, 0.4);
+        }
+
+        /* Список контактов */
+        .details-list {
+            list-style: none;
+            margin-top: 2rem;
+        }
+
+        .details-list li {
+            margin-bottom: 1.5rem;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .details-list span.label {
+            color: #F49867;
+            font-weight: 800;
+            font-size: 0.8rem;
+            text-transform: uppercase;
+        }
+
+        .details-list span.value {
+            color: white;
+            font-size: 1.2rem;
+            font-weight: 600;
+        }
+
+        @media (max-width: 1000px) {
+            .contacts-container { flex-direction: column; }
+            .title { font-size: 3rem; }
+        }
+    </style>
+</head>
+<body class="hero-section page-wrapper">
+
+    <nav class="navbar">
+        <a href="/" class="logo">Geekhum</a>
+        <ul class="nav-links">
+            <li><a href="/">Главная</a></li>
+            <li><a href="/api-docs">API</a></li>
+            <li><a href="/contacts">Контакты</a></li>
+        </ul>
+        <div class="auth-buttons">
+            <a href="/profile" class="sign-up">Личный кабинет</a>
+        </div>
+    </nav>
+
+    <main class="contacts-container">
+        <div class="contact-info">
+            <h1 class="title">Свяжись с <br>нашей командой</h1>
+            <p class="subtitle">
+                Есть идеи по улучшению нейронки или хочешь предложить сотрудничество? Пиши, если не боишься получить резкий ответ.
+            </p>
+
+            <ul class="details-list">
+                <li>
+                    <span class="label">Email</span>
+                    <span class="value">doshuky@gmail.com</span>
+                </li>
+                
+                
+            </ul>
+        </div>
+
+        <form class="contact-form" action="/send-message" method="POST">
+            <div class="form-group">
+                <label>Твой ник / Имя</label>
+                <input type="text" name="name" placeholder="Hacker_X" required>
+            </div>
+            <div class="form-group">
+                <label>Почта для ответа</label>
+                <input type="email" name="email" placeholder="example@mail.com" required>
+            </div>
+            <div class="form-group">
+                <label>Суть вопроса</label>
+                <textarea name="message" rows="5" placeholder="Выкладывай всё как есть..." required></textarea>
+            </div>
+            <button type="submit" class="submit-btn">ОТПРАВИТЬ ПАНЧ</button>
+        </form>
+    </main>
+
+</body>
+</html>

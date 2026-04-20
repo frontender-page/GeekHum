@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>GeekHum | Developer Console</title>
+    <link rel="stylesheet" href="/static/adaptive.css">
+
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --bg-body: #050a14;
+            --bg-sidebar: #070e1b;
+            --accent: #ff4d30;
+            --border: #1a2436;
+            --text-main: #ffffff;
+            --text-dim: #8a99b1;
+            --card-bg: #0c1527;
+            --neon-green: #00ff41;
+        }
+
+        body {
+            margin: 0; background: var(--bg-body); color: var(--text-main);
+            font-family: 'Inter', sans-serif; display: flex; height: 100vh; overflow: hidden;
+        }
+
+        /* SIDEBAR */
+        .sidebar {
+            width: 260px; min-width: 260px; max-width: 260px;
+            background: var(--bg-sidebar); border-right: 1px solid var(--border);
+            display: flex; flex-direction: column; flex-shrink: 0; height: 100vh;
+        }
+        .sidebar-header { padding: 30px 20px; border-bottom: 1px solid var(--border); }
+        .brand { font-size: 24px; font-weight: 800; letter-spacing: -1px; margin-bottom: 30px; }
+        .role-label { color: var(--accent); font-size: 11px; font-weight: 900; text-transform: uppercase; letter-spacing: 1px; }
+        .user-name { font-size: 20px; margin: 5px 0 0 0; font-weight: 700; }
+
+        .nav-links { flex: 1; padding: 25px 15px; display: flex; flex-direction: column; gap: 5px; }
+        .nav-link { text-decoration: none; color: inherit; }
+        .nav-item {
+            padding: 14px 18px; border-radius: 8px; display: flex; align-items: center;
+            gap: 12px; color: var(--text-dim); transition: 0.2s; font-size: 14px; font-weight: 600;
+        }
+        .nav-item:hover, .nav-item.active { background: rgba(255, 77, 48, 0.1); color: var(--accent); }
+
+        /* CONTENT */
+        .main-content { flex: 1; padding: 50px; overflow-y: auto; }
+        .header-title { margin-bottom: 40px; }
+        .header-title h1 { font-size: 32px; font-weight: 800; margin: 0; }
+
+        .dev-card {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 40px;
+            max-width: 900px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.3);
+        }
+
+        .section-tag { color: var(--accent); font-size: 11px; font-weight: 900; text-transform: uppercase; margin-bottom: 10px; display: block; }
+
+        .api-field {
+            display: flex; background: #050a14; border: 1px solid var(--border);
+            border-radius: 12px; padding: 5px 20px; align-items: center; margin-bottom: 35px;
+        }
+        .api-input {
+            flex: 1; background: transparent; border: none; color: var(--neon-green);
+            font-family: 'Consolas', monospace; font-size: 16px; padding: 12px 0; outline: none;
+        }
+        .btn-group { display: flex; gap: 15px; border-left: 1px solid var(--border); padding-left: 15px; }
+        .action-btn { background: transparent; border: none; color: var(--text-dim); cursor: pointer; font-size: 18px; transition: 0.2s; }
+        .action-btn:hover { color: var(--accent); }
+
+        /* CODE AREA */
+        .code-box {
+            background: #000; border: 1px solid var(--border); border-radius: 12px;
+            padding: 25px; color: #d1d1d1; font-family: 'Consolas', monospace;
+            font-size: 14px; line-height: 1.6; overflow-x: auto;
+        }
+        .c-com { color: #6272a4; } .c-key { color: #ff79c6; }
+        .c-str { color: #f1fa8c; } .c-fun { color: #50fa7b; }
+        .c-num { color: #bd93f9; }
+    </style>
+</head>
+<body>
+    <aside class="sidebar">
+        <div class="sidebar-header">
+            <div class="brand">GeekHum</div>
+            <div class="user-info">
+                <div class="role-label">{{ role | default('USER') }}</div>
+                <h1 class="user-name">{{ username | default('Кирюха') }}</h1>
+            </div>
+        </div>
+        <div class="burger-menu" onclick="toggleSidebar()">
+    <span></span>
+    <span></span>
+    <span></span>
+</div>
+        <nav class="nav-links">
+            <a href="/profile" class="nav-link"><div class="nav-item"><i class="fa-solid fa-ghost"></i> Терминал</div></a>
+            <a href="/chat" class="nav-link"><div class="nav-item"><i class="fa-solid fa-bolt"></i> Атаки Llama 3.3</div></a>
+            <a href="/achievements" class="nav-link"><div class="nav-item"><i class="fa-solid fa-trophy"></i> Достижения</div></a>
+                                    <a href="/armory" class="nav-link"><div class="nav-item"><i class="fa-solid fa-trophy"></i> Килчаты</div></a>
+
+            {% if role in ['admin', 'Dev'] %}
+            <a href="/control" class="nav-link"><div class="nav-item"><i class="fa-solid fa-skull"></i> Админ-панель</div></a>
+            {% endif %}
+            <a href="/developers" class="nav-link"><div class="nav-item active"><i class="fa-solid fa-code"></i> API </div></a>
+            <a href="/logout" class="nav-link" style="margin-top: auto;"><div class="nav-item" style="color: var(--accent);"><i class="fa-solid fa-right-from-bracket"></i> Выход</div></a>
+        </nav>
+    </aside>
+
+    <main class="main-content">
+        <div class="header-title">
+            <h1>Dev Console</h1>
+            <div style="color: var(--text-dim); margin-top: 5px;">Интегрируй прожарку в свои сторонние проекты.</div>
+        </div>
+
+        <div class="dev-card">
+            <span class="section-tag">Личный ключ API</span>
+            <div class="api-field">
+                <input type="password" value="{{ api_key }}" id="apiKey" readonly class="api-input">
+                <div class="btn-group">
+                    <button class="action-btn" onclick="toggleKey()"><i class="fa-solid fa-eye" id="eyeIcon"></i></button>
+                    <button class="action-btn" onclick="copyKey()"><i class="fa-solid fa-copy"></i></button>
+                </div>
+            </div>
+
+            <span class="section-tag">Python пример (через requests)</span>
+            <div class="code-box">
+<span class="c-com"># pip install requests</span><br>
+<span class="c-key">import</span> requests<br><br>
+<span class="c-com"># Твой ключ доступа</span><br>
+API_KEY = <span class="c-str">"{{ api_key }}"</span><br>
+URL = <span class="c-str">"http://geekhum.geekside.info/api/v1/burn"</span><br><br>
+<span class="c-key">def</span> <span class="c-fun">generate_roast</span>(target_text):<br>
+&nbsp;&nbsp;&nbsp;&nbsp;headers = {<span class="c-str">"X-API-KEY"</span>: API_KEY}<br>
+&nbsp;&nbsp;&nbsp;&nbsp;payload = {<span class="c-str">"prompt"</span>: target_text}<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<br>
+&nbsp;&nbsp;&nbsp;&nbsp;response = requests.post(URL, json=payload, headers=headers)<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="c-key">if</span> response.status_code == <span class="c-num">200</span>:<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="c-key">return</span> response.json().get(<span class="c-str">"reply"</span>)<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="c-key">else</span>:<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="c-key">return</span> <span class="c-str">f"Error: {response.status_code}"</span><br><br>
+<span class="c-com"># Использование</span><br>
+victim = <span class="c-str">"Я пишу код на PHP без фреймворков"</span><br>
+<span class="c-key">print</span>(<span class="c-fun">generate_roast</span>(victim))
+            </div>
+        </div>
+    </main>
+
+    <script>
+        function toggleKey() {
+            const input = document.getElementById("apiKey");
+            const icon = document.getElementById("eyeIcon");
+            if (input.type === "password") {
+                input.type = "text";
+                icon.classList.replace('fa-eye', 'fa-eye-slash');
+            } else {
+                input.type = "password";
+                icon.classList.replace('fa-eye-slash', 'fa-eye');
+            }
+        }
+
+        function copyKey() {
+            const input = document.getElementById("apiKey");
+            const oldType = input.type;
+            input.type = "text";
+            input.select();
+            document.execCommand("copy");
+            input.type = oldType;
+            alert("API Ключ успешно скопирован.");
+        }
+        function toggleSidebar() {
+    const sidebar = document.querySelector('.sidebar');
+    sidebar.classList.toggle('active');
+}
+
+// Закрывать сайдбар при клике на любой пункт меню (чтобы не мешал)
+document.querySelectorAll('.sidebar a, .sidebar button').forEach(item => {
+    item.addEventListener('click', () => {
+        document.querySelector('.sidebar').classList.remove('active');
+    });
+});
+    </script>
+</body>
+</html>

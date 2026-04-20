@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Geekhum | API Integration</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <link rel="stylesheet" href="{{ url_for('static', path='/style.css') }}">
+    <link rel="stylesheet" href="/static/adaptive.css">
+
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700;800;900&family=JetBrains+Mono&display=swap" rel="stylesheet">
+    <style>
+        /* Обертка на весь экран */
+        .api-page-wrapper {
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        .api-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            padding: 4rem 2rem; /* Уменьшил вертикальный паддинг */
+            width: 95%;
+            max-width: 1400px; /* Увеличил ширину, чтобы не тянуло вниз */
+            margin: 0 auto;
+        }
+
+        .api-title {
+            font-size: 4.5rem;
+            font-weight: 900;
+            line-height: 1.1;
+            margin-bottom: 1rem;
+            background: linear-gradient(89.97deg, #AE67FA 1.84%, #F49867 102.67%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            letter-spacing: -3px;
+            white-space: nowrap; /* Запрещаем перенос, если экран позволяет */
+        }
+
+        .api-subtitle {
+            color: #81AFDD;
+            font-size: 1.2rem;
+            max-width: 900px; /* Сделал шире */
+            line-height: 1.4;
+            margin-bottom: 2.5rem;
+        }
+
+        .cta-button {
+            background: #FF4820;
+            padding: 1rem 3rem;
+            border-radius: 6px;
+            color: white;
+            text-decoration: none;
+            font-weight: 800;
+            transition: 0.3s;
+            box-shadow: 0 10px 25px rgba(255, 72, 32, 0.2);
+        }
+
+        /* Окно кода теперь широкое и компактное */
+        .code-display {
+            width: 100%;
+            max-width: 1100px; /* Растягиваем вширь */
+            background: #050b16;
+            border: 1px solid rgba(129, 175, 221, 0.1);
+            border-radius: 12px;
+            margin-top: 3rem;
+            padding: 2rem;
+            text-align: left;
+            box-shadow: 0 30px 80px rgba(0,0,0,0.5);
+        }
+
+        code {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 1.05rem;
+            line-height: 1.5;
+            display: block;
+        }
+
+        .k { color: #AE67FA; } .s { color: #F49867; } .c { color: #5c6370; }
+        
+        /* Медиа-запрос для мобилок, чтобы не ломалось */
+        @media (max-width: 1000px) {
+            .api-title { font-size: 3rem; white-space: normal; }
+        }
+    </style>
+</head>
+<body class="hero-section api-page-wrapper">
+
+    <nav class="navbar">
+        <a href="/" class="logo">Geekhum</a>
+        <ul class="nav-links">
+            <li><a href="/">Главная</a></li>
+            <li><a href="/api-docs">API</a></li>
+            <li><a href="#limits">Лимиты</a></li>
+            <li><a href="#about">Про нас</a></li>
+        </ul>
+        <div class="auth-buttons">
+            <a href="/profile" class="sign-up">Личный кабинет</a>
+        </div>
+    </nav>
+
+    <main class="api-container">
+        <h1 class="api-title">Интегрируй агрессию</h1>
+        
+        <p class="api-subtitle">
+            Используй возможности нейросети GeekHum в своих проектах через REST API. Только стандартные запросы.
+        </p>
+
+        <a href="/developers" class="cta-button">Получить API Ключ</a>
+
+        <div class="code-display">
+            <div style="display: flex; gap: 8px; margin-bottom: 1.5rem;">
+                <div style="width: 10px; height: 10px; border-radius: 50%; background: #FF4820;"></div>
+                <div style="width: 10px; height: 10px; border-radius: 50%; background: #F49867;"></div>
+                <div style="width: 10px; height: 10px; border-radius: 50%; background: #AE67FA;"></div>
+            </div>
+            <code>
+                <span class="k">import</span> requests<br>
+                url = <span class="s">"http://127.0.0.1:8000/api/v1/burn"</span><br>
+                headers = {<span class="s">"X-API-KEY"</span>: <span class="s">"your_api_key"</span>}<br>
+                response = requests.post(url, json={<span class="s">"prompt"</span>: <span class="s">"Твой текст"</span>}, headers=headers)<br>
+                <span class="k">print</span>(response.json()[<span class="s">"reply"</span>])
+            </code>
+        </div>
+    </main>
+
+</body>
+</html>

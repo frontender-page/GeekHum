@@ -1,0 +1,123 @@
+/* 1. Глобальный сброс и бокс-модель */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box; /* Это база: паддинги не расширяют блоки */
+    -webkit-tap-highlight-color: transparent; /* Убирает синюю рамку при клике на мобилках */
+}
+/* 2. Настройки шрифта и плавности */
+html, body {
+    font-family: 'Inter', 'Segoe UI', Roboto, sans-serif;
+    line-height: 1.5;
+    background-color: #121212; /* Твой темный фон */
+    color: #ffffff;
+    overflow-x: hidden; /* Запрещаем горизонтальный скролл (чтобы не ехало) */
+    width: 100%;
+}
+
+/* 3. Магия автоматического адаптива для контейнеров */
+.container, main, section {
+    width: 100%;
+    max-width: 1200px; /* Ограничение для ПК */
+    margin: 0 auto;
+    padding: 0 15px;  /* Отступы по бокам, чтобы текст не лип к краям экрана */
+}
+
+/* 4. Резиновые картинки и видео */
+img, video {
+    max-width: 100%;
+    height: auto;
+    display: block;
+}
+
+/* 5. Универсальная сетка (Flexbox) */
+/* Если добавишь этот класс обертке, ее дочерние элементы станут адаптивными */
+.row {
+    display: flex;
+    flex-wrap: wrap; /* Разрешает перенос элементов на новую строку на мобилках */
+    gap: 15px;
+}
+
+/* 6. Глобальный фикс для Инпутов и Кнопок */
+input, button, textarea {
+    font-size: 16px !important; /* Убирает авто-зум в iOS */
+    max-width: 100%;
+    outline: none;
+}
+
+/* 7. ТОТ САМЫЙ МЕДИА-ЗАПРОС ДЛЯ ВСЕХ СТРАНИЦ */
+@media (max-width: 768px) {
+    /* На телефонах всё выстраиваем в одну колонку */
+    .row {
+        flex-direction: column;
+    }
+
+    /* Уменьшаем заголовки, чтобы не вылезали */
+    h1 { font-size: 1.8rem; }
+    h2 { font-size: 1.5rem; }
+    
+    /* Делаем все блоки на весь экран */
+    .mobile-full {
+        width: 100% !important;
+        padding: 10px;
+    }
+
+    /* Скрываем десктопные элементы, если нужно */
+    .hide-mobile {
+        display: none !important;
+    }
+}
+
+/* Стили кнопки-бургера */
+.burger-menu {
+    display: none; /* Скрыта на ПК */
+    position: fixed;
+    top: 15px;
+    left: 15px;
+    z-index: 1000;
+    cursor: pointer;
+    flex-direction: column;
+    gap: 5px;
+    padding: 10px;
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 5px;
+}
+
+.burger-menu span {
+    display: block;
+    width: 25px;
+    height: 3px;
+    background-color: white;
+    transition: 0.3s;
+}
+
+/* МОБИЛЬНАЯ АДАПТАЦИЯ (Медиа-запрос) */
+@media (max-width: 768px) {
+    .burger-menu {
+        display: flex; /* Показываем на мобилках */
+    }
+
+    .sidebar {
+        position: fixed;
+        left: -100%; /* Полностью прячем за экран слева */
+        top: 0;
+        width: 250px;
+        height: 100%;
+        z-index: 999;
+        transition: 0.4s;
+        background: #111; /* Убедись, что фон непрозрачный */
+        box-shadow: 10px 0 20px rgba(0,0,0,0.5);
+    }
+
+    /* Когда сайдбар активен */
+    .sidebar.active {
+        left: 0;
+    }
+
+    /* Основной контент (чат) теперь на весь экран */
+    .chat-container {
+        width: 100% !important;
+        margin-left: 0 !important;
+        padding-top: 60px; /* Отступ сверху, чтобы не перекрывать бургер */
+    }
+}

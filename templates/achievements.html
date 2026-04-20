@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>GeekHum | Achievements</title>
+    <link rel="stylesheet" href="/static/adaptive.css">
+
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --bg-body: #050a14;
+            --bg-sidebar: #070e1b;
+            --accent: #ff4d30;
+            --border: #1a2436;
+            --text-main: #ffffff;
+            --text-dim: #8a99b1;
+            --card-bg: #0c1527;
+        }
+
+        body {
+            margin: 0; background: var(--bg-body); color: var(--text-main);
+            font-family: 'Inter', sans-serif; display: flex; height: 100vh; overflow: hidden;
+        }
+
+        /* SIDEBAR (Фиксированный, как мы договаривались) */
+        .sidebar {
+            width: 260px; min-width: 260px; max-width: 260px;
+            background: var(--bg-sidebar); border-right: 1px solid var(--border);
+            display: flex; flex-direction: column; flex-shrink: 0; height: 100vh;
+        }
+        .sidebar-header { padding: 30px 20px; border-bottom: 1px solid var(--border); }
+        .brand { font-size: 24px; font-weight: 800; letter-spacing: -1px; margin-bottom: 30px; }
+        .role-label { color: var(--accent); font-size: 11px; font-weight: 900; text-transform: uppercase; letter-spacing: 1.5px; }
+        .user-name { font-size: 20px; margin: 5px 0 0 0; font-weight: 700; }
+
+        .nav-links { flex: 1; padding: 25px 15px; display: flex; flex-direction: column; gap: 5px; }
+        .nav-link { text-decoration: none; color: inherit; }
+        .nav-item {
+            padding: 14px 18px; border-radius: 8px; display: flex; align-items: center;
+            gap: 12px; color: var(--text-dim); cursor: pointer; transition: 0.2s; font-size: 14px; font-weight: 600;
+        }
+        .nav-item:hover, .nav-item.active { background: rgba(255, 77, 48, 0.1); color: var(--accent); }
+
+        /* CONTENT */
+        .main-content { flex: 1; padding: 50px; overflow-y: auto; }
+        .header-title { margin-bottom: 40px; }
+        .header-title h1 { font-size: 32px; font-weight: 800; margin: 0; }
+        .stats-bar { color: var(--text-dim); margin-top: 10px; font-size: 14px; }
+        .stats-bar span { color: var(--accent); font-weight: bold; }
+
+        /* ACHIEVEMENT GRID */
+        .ach-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 25px;
+            margin-top: 30px;
+        }
+
+        .ach-card {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 30px;
+            text-align: center;
+            transition: 0.4s;
+            position: relative;
+            overflow: hidden;
+            filter: grayscale(1);
+            opacity: 0.4;
+        }
+
+        /* Когда ачивка разблокирована */
+        .ach-card.unlocked {
+            filter: grayscale(0);
+            opacity: 1;
+            border-color: var(--accent);
+            box-shadow: 0 10px 30px rgba(255, 77, 48, 0.15);
+        }
+
+        .ach-icon {
+            font-size: 40px;
+            color: var(--accent);
+            margin-bottom: 20px;
+        }
+
+        .ach-card h3 { margin: 10px 0; font-size: 18px; }
+        .ach-card p { font-size: 13px; color: var(--text-dim); line-height: 1.4; }
+
+        .progress-tag {
+            display: inline-block;
+            margin-top: 15px;
+            padding: 5px 12px;
+            background: #162035;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: bold;
+            color: var(--text-dim);
+        }
+
+        .unlocked .progress-tag {
+            background: var(--accent);
+            color: white;
+        }
+    </style>
+</head>
+
+<body data-requests-count="{{ requests_count | default(0) }}">
+    <div class="burger-menu" onclick="toggleSidebar()">
+    <span></span>
+    <span></span>
+    <span></span>
+</div>
+    <aside class="sidebar">
+        <div class="sidebar-header">
+            <div class="brand">GeekHum</div>
+            <div class="user-info">
+                <div class="role-label">{{ role | default('USER') }}</div>
+                <h1 class="user-name">{{ username | default('Кирюха') }}</h1>
+            </div>
+        </div>
+        <nav class="nav-links">
+            <a href="/profile" class="nav-link"><div class="nav-item"><i class="fa-solid fa-ghost"></i> Терминал</div></a>
+            <a href="/chat" class="nav-link"><div class="nav-item"><i class="fa-solid fa-bolt"></i> Атаки Llama 3.3</div></a>
+            <a href="/achievements" class="nav-link"><div class="nav-item active"><i class="fa-solid fa-trophy"></i> Достижения</div></a>
+                                    <a href="/armory" class="nav-link"><div class="nav-item"><i class="fa-solid fa-trophy"></i> Килчаты</div></a>
+
+            {% if role in ['admin', 'Dev'] %}
+            <a href="/control" class="nav-link"><div class="nav-item"><i class="fa-solid fa-skull"></i> Админ-панель</div></a>
+            {% endif %}
+                        <a href="/developers" class="nav-link"><div class="nav-item"><i class="fa-solid fa-code"></i> API </div></a>
+
+            <a href="/logout" class="nav-link" style="margin-top: auto;"><div class="nav-item" style="color: var(--accent);"><i class="fa-solid fa-right-from-bracket"></i> Выход</div></a>
+        </nav>
+    </aside>
+
+    <main class="main-content">
+        <div class="header-title">
+            <h1>Твои Трофеи</h1>
+            <div class="stats-bar">Всего совершено атак: <span id="globalCount">{{ requests_count | default(0) }}</span></div>
+        </div>
+
+        <div class="ach-grid">
+            <div class="ach-card" id="ach-5">
+    <div class="ach-icon"><i class="fa-solid fa-fire"></i></div>
+    <h3>Первая кровь</h3>
+    <p>Ты заставил нейронку выплюнуть первые 5 ответов. Начало положено.</p>
+    <div class="progress-tag">5 запросов</div>
+</div>
+
+<div class="ach-card" id="ach-15">
+    <div class="ach-icon"><i class="fa-solid fa-bullhorn"></i></div> <h3>Генератор шума</h3>
+    <p>Твои споры в сети становятся всё громче, но смысла в них пока мало.</p>
+    <div class="progress-tag">15 запросов</div>
+</div>
+
+            <div class="ach-card" id="ach-25">
+                <div class="ach-icon">
+    <i class="fa-solid fa-volume-high"></i>
+</div>
+                <h3>Цифровой Токсик</h3>
+                <p>25 запросов позади. Твои оппоненты в интернете начинают плакать.</p>
+                <div class="progress-tag">25 запросов</div>
+            </div>
+
+            <div class="ach-card" id="ach-50">
+                <div class="ach-icon"><i class="fa-solid fa-link-slash"></i></div>
+                <h3>Уничтожитель соцсетей</h3>
+                <p>После твоих ответов люди удаляют свои аккаунты. GeekHum — твоё опасное оружие.</p>
+                <div class="progress-tag">50 запросов</div>
+            </div>
+
+            <div class="ach-card" id="ach-75">
+                <div class="ach-icon"><i class="fa-solid fa-triangle-exclamation"></i></div>
+                <h3>Код Красный</h3>
+                <p>Серверы GeekHum начинают дымиться от твоей активности. Остановись... или продолжай.</p>
+                <div class="progress-tag">75 запросов</div>
+            </div>
+
+            <div class="ach-card" id="ach-100">
+                <div class="ach-icon"><i class="fa-solid fa-radiation"></i></div>
+                <h3>Магистр GeekHum</h3>
+                <p>100 атак. Ты и нейросеть — одно целое. Опасно для общества.</p>
+                <div class="progress-tag">100 запросов</div>
+            </div>
+
+            <div class="ach-card" id="ach-150">
+                <div class="ach-icon"><i class="fa-solid fa-crown"></i></div>
+                <h3>Властелин GeekHum</h3>
+                <p>Ты понимаешь нейросеть лучше, чем её создатели. Ты — Альфа и Омега этого чата.</p>
+                <div class="progress-tag">150 запросов</div>
+            </div>
+
+            <div class="ach-card" id="ach-300">
+                <div class="ach-icon"><i class="fa-solid fa-ghost"></i></div>
+                <h3>Призрак в системе</h3>
+                <p>Твой след в базе данных огромен. Ты стал легендой, которой пугают нейронки перед обучением.</p>
+                <div class="progress-tag">300 запросов</div>
+            </div>
+
+            <div class="ach-card" id="ach-500">
+                <div class="ach-icon"><i class="fa-solid fa-circle-notch"></i></div>
+                <h3>Абсолютный Zero</h3>
+                <p>Чистый разум. Ты адаптировал всё: от лейаута до сознания.</p>
+                <div class="progress-tag">500 запросов</div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        const count = parseInt(document.body.dataset.requestsCount || '0', 10);
+        // Логика активации карточек
+        if (count >= 5) document.getElementById('ach-5').classList.add('unlocked');
+        if (count >= 15) document.getElementById('ach-15').classList.add('unlocked');
+        if (count >= 25) document.getElementById('ach-25').classList.add('unlocked');
+        if (count >= 50) document.getElementById('ach-50').classList.add('unlocked');
+        if (count >= 75) document.getElementById('ach-75').classList.add('unlocked');
+        if (count >= 100) document.getElementById('ach-100').classList.add('unlocked');
+        if (count >= 150) document.getElementById('ach-150').classList.add('unlocked');
+        if (count >= 300) document.getElementById('ach-300').classList.add('unlocked');
+        if (count >= 500) document.getElementById('ach-500').classList.add('unlocked');
+        function toggleSidebar() {
+    const sidebar = document.querySelector('.sidebar');
+    sidebar.classList.toggle('active');
+}
+
+// Закрывать сайдбар при клике на любой пункт меню (чтобы не мешал)
+document.querySelectorAll('.sidebar a, .sidebar button').forEach(item => {
+    item.addEventListener('click', () => {
+        document.querySelector('.sidebar').classList.remove('active');
+    });
+});
+    </script>
+</body>
+</html>

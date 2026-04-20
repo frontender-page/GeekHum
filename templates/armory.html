@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>GeekHum | Armory</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="/static/adaptive.css">
+
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700;800;900&family=JetBrains+Mono:wght@700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-main: #02060e;
+            --bg-sidebar: #050b16;
+            --accent: #ff4d30; /* Твой цвет из стилей */
+            --text-dim: #949ba4;
+            --border: rgba(129, 175, 221, 0.1);
+            --rarity-common: #81AFDD;
+            --rarity-mythic: #FF4820;
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0; padding: 0; display: flex;
+            background-color: var(--bg-main);
+            font-family: 'Inter', sans-serif; color: white;
+            height: 100vh; overflow: hidden;
+        }
+
+        /* --- ТВОИ СТИЛИ САЙДБАРА --- */
+        .sidebar {
+            width: 260px; min-width: 260px; max-width: 260px;
+            background: var(--bg-sidebar); border-right: 1px solid var(--border);
+            display: flex; flex-direction: column; flex-shrink: 0; height: 100vh;
+        }
+        .sidebar-header { padding: 30px 20px; border-bottom: 1px solid var(--border); }
+        .brand { font-size: 24px; font-weight: 800; letter-spacing: -1px; margin-bottom: 30px; }
+        .role-label { color: var(--accent); font-size: 11px; font-weight: 900; text-transform: uppercase; letter-spacing: 1px; }
+        .user-name { font-size: 20px; margin: 5px 0 0 0; font-weight: 700; }
+
+        .nav-links { flex: 1; padding: 25px 15px; display: flex; flex-direction: column; gap: 5px; }
+        .nav-link { text-decoration: none; color: inherit; }
+        .nav-item {
+            padding: 14px 18px; border-radius: 8px; display: flex; align-items: center;
+            gap: 12px; color: var(--text-dim); transition: 0.2s; font-size: 14px; font-weight: 600;
+        }
+        .nav-item:hover, .nav-item.active { background: rgba(255, 77, 48, 0.1); color: var(--accent); }
+        .nav-item i { width: 20px; text-align: center; font-size: 16px; }
+
+        /* --- CONTENT AREA --- */
+        .main-content {
+            flex-grow: 1; overflow-y: auto;
+            padding: 40px 50px;
+            scrollbar-width: thin;
+            scrollbar-color: var(--border) transparent;
+        }
+
+        .main-content::-webkit-scrollbar { width: 6px; }
+        .main-content::-webkit-scrollbar-thumb { background: var(--border); border-radius: 10px; }
+
+        .page-title { font-size: 2.5rem; font-weight: 900; margin: 0; text-transform: uppercase; }
+        .page-desc { color: var(--rarity-common); margin-bottom: 30px; }
+
+        .skins-grid {
+            display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px;
+        }
+
+        .skin-card {
+            background: #050b16; border: 1px solid var(--border);
+            border-radius: 12px; padding: 20px; cursor: pointer;
+            position: relative; transition: 0.3s ease;
+        }
+
+        .skin-card:hover:not(.locked) { border-color: var(--accent); transform: translateY(-3px); }
+        .skin-card.active { border: 2px solid #00ff00; }
+        .skin-card.locked { opacity: 0.4; filter: grayscale(1); cursor: not-allowed; }
+
+        .preview-box {
+            height: 70px; background: #000; border-radius: 6px; margin-bottom: 15px;
+            display: flex; align-items: center; padding: 0 15px;
+            font-family: 'JetBrains Mono', monospace; border-left: 5px solid #333;
+            pointer-events: none;
+        }
+
+        .common-style { border-left-color: var(--rarity-common); color: var(--rarity-common); }
+        .mythic-style { 
+            border-left-color: var(--rarity-mythic); color: #fff; 
+            text-shadow: 0 0 8px var(--rarity-mythic);
+            background: linear-gradient(90deg, rgba(255, 72, 32, 0.05), transparent);
+        }
+
+        .active-label { color: #00ff00; font-size: 10px; font-weight: 900; margin-top: 10px; display: block; }
+    </style>
+</head>
+<body>
+
+    <aside class="sidebar">
+        <div class="sidebar-header">
+            <div class="brand">GeekHum</div>
+            <div class="role-label">{{ role }}</div>
+            <div class="user-name">{{ username }}</div>
+        </div>
+        <div class="burger-menu" onclick="toggleSidebar()">
+    <span></span>
+    <span></span>
+    <span></span>
+</div>
+        <nav class="nav-links">
+            <a href="/profile" class="nav-link"><div class="nav-item"><i class="fa-solid fa-ghost"></i> Терминал</div></a>
+            <a href="/chat" class="nav-link"><div class="nav-item"><i class="fa-solid fa-bolt"></i> Атаки Llama 3.3</div></a>
+            <a href="/achievements" class="nav-link"><div class="nav-item"><i class="fa-solid fa-trophy"></i> Достижения</div></a>
+            <a href="/armory" class="nav-link"><div class="nav-item active"><i class="fa-solid fa-gun"></i> Арсенал</div></a>
+
+            {% if role in ['admin', 'Dev'] %}
+            <a href="/control" class="nav-link"><div class="nav-item"><i class="fa-solid fa-skull"></i> Админ-панель</div></a>
+            {% endif %}
+            
+            <a href="/developers" class="nav-link"><div class="nav-item"><i class="fa-solid fa-code"></i> API</div></a>
+            
+            <a href="/logout" class="nav-link" style="margin-top: auto;">
+                <div class="nav-item" style="color: var(--accent);"><i class="fa-solid fa-right-from-bracket"></i> Выход</div>
+            </a>
+        </nav>
+    </aside>
+
+    <main class="main-content">
+        <h1 class="page-title">Арсенал</h1>
+        <p class="page-desc">Выбери визуальную подпись для своих атак.</p>
+        <div class="skins-grid">
+            {% for skin in all_skins %}
+            {% set is_unlocked = skin.id in unlocked_ids %}
+                <div class="skin-card {% if not is_unlocked %}locked{% endif %} {% if skin.id == active_id %}active{% endif %}"
+                     data-skin-id="{{ skin.id }}"
+                     data-unlocked="{{ 'true' if is_unlocked else 'false' }}"
+                     onclick="equipSkin(event)">
+                    
+                    <div class="preview-box {{ skin.rarity }}-style">{{ skin.preview_text }}</div>
+                    <h3 style="margin: 0; font-size: 1.1rem;">{{ skin.name }}</h3>
+                    
+                    {% if skin.id == active_id %}
+                        <span class="active-label">● ЭКИПИРОВАНО</span>
+                    {% endif %}
+                </div>
+            {% endfor %}
+        </div>
+    </main>
+
+    <script>
+        async function equipSkin(event) {
+            const card = event.currentTarget;
+            const skinId = card.getAttribute('data-skin-id');
+            const isUnlocked = card.getAttribute('data-unlocked') === 'true';
+
+            if (!isUnlocked) return;
+
+            try {
+                const response = await fetch('/set-killchat', { 
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ skin_id: parseInt(skinId) })
+                });
+                
+                if (response.ok) {
+                    location.reload();
+                }
+            } catch (err) {
+                console.error("Network error:", err);
+            }
+        }
+
+        function toggleSidebar() {
+    const sidebar = document.querySelector('.sidebar');
+    sidebar.classList.toggle('active');
+}
+
+// Закрывать сайдбар при клике на любой пункт меню (чтобы не мешал)
+document.querySelectorAll('.sidebar a, .sidebar button').forEach(item => {
+    item.addEventListener('click', () => {
+        document.querySelector('.sidebar').classList.remove('active');
+    });
+});
+    </script>
+</body>
+</html>

@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>GeekHum | AI Chat</title>
+    <link rel="stylesheet" href="/static/adaptive.css">
+
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --bg-body: #050a14;
+            --bg-sidebar: #070e1b;
+            --accent: #ff4d30;
+            --border: #1a2436;
+            --text-main: #ffffff;
+            --text-dim: #8a99b1;
+        }
+
+        body {
+            margin: 0; background: var(--bg-body); color: var(--text-main);
+            font-family: 'Inter', sans-serif; display: flex; height: 100vh; overflow: hidden;
+        }
+
+        /* SIDEBAR — КОПИЯ ИЗ ПРОФИЛЯ */
+        .sidebar {
+            width: 260px; min-width: 260px; max-width: 260px;
+            background: var(--bg-sidebar); border-right: 1px solid var(--border);
+            display: flex; flex-direction: column; flex-shrink: 0; height: 100vh;
+        }
+        .sidebar-header { padding: 30px 20px; border-bottom: 1px solid var(--border); }
+        .brand { font-size: 24px; font-weight: 800; letter-spacing: -1px; margin-bottom: 30px; }
+        .role-label { color: var(--accent); font-size: 11px; font-weight: 900; text-transform: uppercase; letter-spacing: 1px; }
+        .user-name { font-size: 20px; margin: 5px 0 0 0; font-weight: 700; }
+
+        .nav-links { flex: 1; padding: 25px 15px; display: flex; flex-direction: column; gap: 5px; }
+        .nav-link { text-decoration: none; color: inherit; }
+        .nav-item {
+            padding: 14px 18px; border-radius: 8px; display: flex; align-items: center;
+            gap: 12px; color: var(--text-dim); transition: 0.2s; font-size: 14px; font-weight: 600;
+        }
+        .nav-item:hover, .nav-item.active { background: rgba(255, 77, 48, 0.1); color: var(--accent); }
+
+        /* CHAT CONTAINER */
+        .chat-container { flex: 1; display: flex; flex-direction: column; height: 100vh; min-width: 0; }
+        .chat-messages { flex: 1; overflow-y: auto; padding: 40px; display: flex; flex-direction: column; gap: 20px; }
+        .msg { max-width: 75%; padding: 15px; border-radius: 12px; font-size: 15px; }
+        .msg.ai { background: #0c1527; border: 1px solid var(--border); align-self: flex-start; }
+        .msg.ai {
+    word-wrap: break-word;
+    white-space: pre-wrap; /* Помогает браузеру правильно понимать структуру текста */
+    line-height: 1.5;      /* Делает текст более читабельным */
+}
+        .msg.user { background: var(--accent); color: #fff; align-self: flex-end; }
+
+        .input-box { padding: 30px 40px; border-top: 1px solid var(--border); }
+        .input-group { display: flex; background: #0c1527; border: 1px solid var(--border); border-radius: 12px; padding: 5px; }
+        input { flex: 1; background: transparent; border: none; padding: 12px; color: #fff; outline: none; }
+        .btn-send { background: var(--accent); color: #fff; border: none; padding: 10px 25px; border-radius: 8px; cursor: pointer; font-weight: 800; }
+        /* Анимация появления сообщения */
+.msg {
+    animation: fadeIn 0.3s ease-in-out;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+/* Эффект печатающегося курсора */
+.msg.ai::after {
+    content: '|';
+    animation: blink 0.7s infinite;
+    margin-left: 2px;
+    color: var(--accent); /* Твой неоновый цвет */
+}
+
+@keyframes blink {
+    0% { opacity: 0; }
+    50% { opacity: 1; }
+    100% { opacity: 0; }
+}
+
+@keyframes shine {
+    0% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+}
+
+@keyframes particles {
+    0% { transform: translateY(0) scale(1); opacity: 0; }
+    50% { opacity: 0.5; }
+    100% { transform: translateY(-20px) scale(0.5); opacity: 0; }
+}
+
+.msg.ai.mythic-style {
+    background: linear-gradient(-45deg, #230101, #4a0000, #ff4d30, #230101) !important;
+    background-size: 400% 400% !important;
+    animation: shine 3s ease infinite !important;
+    border: 1px solid rgba(255, 77, 48, 0.5) !important;
+    border-left: 5px solid #ff4d30 !important;
+    color: #ffffff !important;
+    text-shadow: 0 0 10px rgba(255, 77, 48, 0.8);
+    box-shadow: 0 0 20px rgba(255, 77, 48, 0.2);
+    overflow: hidden;
+    position: relative;
+}
+
+/* Эффект искр (частиц) */
+.msg.ai.mythic-style::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; width: 100%; height: 100%;
+    background-image: radial-gradient(circle, #fff 1px, transparent 1px);
+    background-size: 20px 20px;
+    opacity: 0.1;
+    animation: particles 2s linear infinite;
+    pointer-events: none;
+}
+
+/* Глянцевый блик, который проходит по плашке */
+.msg.ai.mythic-style::after {
+    content: '';
+    position: absolute;
+    top: 0; left: -100%;
+    width: 50%; height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+    transform: skewX(-25deg);
+    animation: flare 4s infinite;
+}
+
+@keyframes flare {
+    0% { left: -150%; }
+    30% { left: 150%; }
+    100% { left: 150%; }
+}
+.msg.ai.common-style {
+    background: rgba(148, 155, 164, 0.1) !important;
+    border-left: 4px solid #949ba4 !important;
+    color: #ffffff !important;
+}
+
+/* --- АНИМАЦИИ (ДОБАВИТЬ К СУЩЕСТВУЮЩИМ) --- */
+
+/* Анимация пульсации раскаленных цепей */
+@keyframes chain-glow {
+    0%, 100% { filter: drop-shadow(0 0 2px #ff4d30) brightness(1); }
+    50% { filter: drop-shadow(0 0 8px #ff4d30) brightness(1.3); }
+}
+
+/* Анимация легкого сдвига цепей при появлении */
+@keyframes chain-entrance {
+    from { transform: translateX(-20px); opacity: 0; }
+    to { transform: translateX(0); opacity: 1; }
+}
+
+
+/* --- ГЛОБАЛЬНЫЕ АНИМАЦИИ ДЛЯ МИФИКА --- */
+@keyframes float {
+    0%, 100% { transform: translateY(0) scale(1); }
+    50% { transform: translateY(-3px) scale(1.01); }
+}
+
+@keyframes burn-pulse {
+    0% { box-shadow: 0 0 15px #ff4d30, inset 0 0 10px #8b0000; }
+    50% { box-shadow: 0 0 30px #ff0000, inset 0 0 20px #ff4d30; }
+    100% { box-shadow: 0 0 15px #ff4d30, inset 0 0 10px #8b0000; }
+}
+
+@keyframes ember-drift {
+    0% { background-position: 0% 0%; }
+    100% { background-position: 100% 100%; }
+}
+
+/* --- САМА ПЛАШКА --- */
+.msg.ai.mythic-style {
+    background: linear-gradient(135deg, #1a0000 0%, #4a0000 50%, #1a0000 100%) !important;
+    background-size: 200% 200% !important;
+    animation: 
+        shine 3s linear infinite, 
+        float 4s ease-in-out infinite, 
+        burn-pulse 2s infinite !important;
+    
+    border: 2px solid #ff4d30 !important;
+    border-radius: 12px !important;
+    position: relative;
+    padding: 20px 40px !important;
+    overflow: visible !important; /* РАЗРЕШАЕМ ИСКРАМ ВЫЛЕТАТЬ */
+    color: #ffffff !important;
+    font-weight: 600;
+}
+
+/* СЛОЙ С УГЛЯМИ (Искры внутри фона) */
+.msg.ai.mythic-style::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image: 
+        radial-gradient(circle, #ff4d30 1px, transparent 1px),
+        radial-gradient(circle, #ffae00 1px, transparent 1px);
+    background-size: 30px 30px, 50px 50px;
+    animation: ember-drift 10s linear infinite;
+    opacity: 0.3;
+    pointer-events: none;
+    z-index: 1;
+}
+
+/* ЛЕВАЯ ЦЕПЬ - ТЕПЕРЬ ОНА ПУЛЬСИРУЕТ И ДВИГАЕТСЯ */
+.msg.ai.mythic-style::after {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: absolute;
+    left: -15px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 30px;
+    filter: drop-shadow(0 0 10px #ff4d30);
+    animation: chain-vibrate 0.2s infinite;
+    z-index: 10;
+}
+
+/* ПРАВАЯ ЦЕПЬ */
+.msg.ai.mythic-style .skin-icon {
+    position: absolute;
+    right: -15px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 30px;
+    filter: drop-shadow(0 0 10px #ff4d30);
+    animation: chain-vibrate 0.2s infinite;
+}
+
+/* ДОБАВЛЯЕМ ВНУТРЕННИЙ ТЕКСТ-КОНТЕЙНЕР ДЛЯ СВЕЧЕНИЯ */
+.msg.ai.mythic-style .text-payload {
+    position: relative;
+    z-index: 5;
+    text-shadow: 0 0 10px rgba(255, 77, 48, 0.8);
+}
+
+/* ТРЯСКА ЦЕПЕЙ */
+@keyframes chain-vibrate {
+    0% { transform: translateY(-50%) rotate(0deg); }
+    25% { transform: translateY(-51%) rotate(1deg); }
+    50% { transform: translateY(-50%) rotate(-1deg); }
+    75% { transform: translateY(-49%) rotate(1deg); }
+    100% { transform: translateY(-50%) rotate(0deg); }
+}
+/* Эффект "Металлических звеньев" по бокам через градиенты */
+
+
+
+/* ЛЕВАЯ ЦЕПЬ */
+
+
+/* Анимация пульсации жара цепей */
+@keyframes chain-pulse {
+    0%, 100% { filter: drop-shadow(0 0 2px #ff4d30) brightness(1) sepia(1) saturate(10) hue-rotate(-50deg); }
+    50% { filter: drop-shadow(0 0 10px #ff4d30) brightness(1.5) sepia(1) saturate(10) hue-rotate(-50deg); }
+}
+
+/* 2. RARE (Редкий) - Синий неон с бликом */
+.msg.ai.rare-style {
+    background: linear-gradient(-45deg, #001a33, #004e92, #00a3ff, #001a33) !important;
+    background-size: 400% 400% !important;
+    animation: shine 4s ease infinite !important;
+    border-left: 5px solid #00a3ff !important;
+    box-shadow: 0 0 10px rgba(0, 163, 255, 0.2);
+    position: relative;
+    overflow: hidden;
+}
+
+/* 3. MYTHIC (Мифический) - Твой красный зверь */
+
+
+/* 4. EPIC (Эпический) - Фиолетовый градиент */
+.msg.ai.epic-style {
+    background: linear-gradient(-45deg, #1a0033, #4b0082, #a36aff, #1a0033) !important;
+    background-size: 400% 400% !important;
+    animation: shine 3.5s ease infinite !important;
+    border-left: 5px solid #a36aff !important;
+    box-shadow: 0 0 15px rgba(163, 106, 255, 0.3);
+    position: relative;
+    overflow: hidden;
+}
+
+/* Эффект блика для всех, кроме Common */
+.rare-style::after, .mythic-style::after, .epic-style::after {
+    content: '';
+    position: absolute;
+    top: 0; left: -150%;
+    width: 50%; height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.15), transparent);
+    transform: skewX(-25deg);
+    animation: flare 5s infinite;
+}
+
+/* Базовый стиль для всех сообщений AI */
+
+
+
+
+
+    </style>
+</head>
+<body>
+    <aside class="sidebar">
+        <div class="sidebar-header">
+            <div class="brand">GeekHum</div>
+            <div class="user-info">
+                <div class="role-label">{{ role | default('USER') }}</div>
+                <h1 class="user-name">{{ username | default('Кирюха') }}</h1>
+            </div>
+        </div>
+        <div class="burger-menu" onclick="toggleSidebar()">
+    <span></span>
+    <span></span>
+    <span></span>
+</div>
+        <nav class="nav-links">
+            <a href="/profile" class="nav-link"><div class="nav-item"><i class="fa-solid fa-ghost"></i> Терминал</div></a>
+            <a href="/chat" class="nav-link"><div class="nav-item active"><i class="fa-solid fa-bolt"></i> Атаки Llama 3.3</div></a>
+            <a href="/achievements" class="nav-link"><div class="nav-item"><i class="fa-solid fa-trophy"></i> Достижения</div></a>
+                        <a href="/armory" class="nav-link"><div class="nav-item"><i class="fa-solid fa-trophy"></i> Килчаты</div></a>
+
+            {% if role in ['admin', 'Dev'] %}
+            <a href="/control" class="nav-link"><div class="nav-item"><i class="fa-solid fa-skull"></i> Админ-панель</div></a>
+            {% endif %}
+                        <a href="/developers" class="nav-link"><div class="nav-item"><i class="fa-solid fa-code"></i> API </div></a>
+
+            <a href="/logout" class="nav-link" style="margin-top: auto;"><div class="nav-item" style="color: var(--accent);"><i class="fa-solid fa-right-from-bracket"></i> Выход</div></a>
+        </nav>
+    </aside>
+
+    <main class="chat-container">
+        <div class="chat-messages" id="chatFlow">
+            <div class="msg ai">Цель захвачена. Введи текст.</div>
+        </div>
+        <div class="input-box">
+            <div class="input-group">
+                <input type="text" id="userInput" placeholder="Текст атаки..." onkeypress="if(event.key==='Enter') send()">
+                <button class="btn-send" onclick="send()">Начать</button>
+            </div>
+        </div>
+    </main>
+
+    <script>
+let chatHistory = [];
+
+function safeText(str) {
+    let div = document.createElement('div');
+    div.textContent = str;
+    return div.innerHTML; // Возвращает текст, где < заменено на &lt;
+}
+
+async function send() {
+    const input = document.getElementById('userInput');
+    const flow = document.getElementById('chatFlow');
+    const text = input.value.trim();
+    
+    if (!text) return;
+
+    // 1. Отображаем сообщение пользователя
+    flow.innerHTML += `<div class="msg user">${safeText(text)}</div>`;
+    chatHistory.push({ role: "user", content: text }); 
+    
+    input.value = '';
+    flow.scrollTop = flow.scrollHeight;
+
+    // 2. Создаем контейнер для ответа нейронки (пустой)
+    const msgDiv = document.createElement('div');
+    msgDiv.className = `msg ai common-style`; // Дефолт до получения заголовка
+    flow.appendChild(msgDiv);
+
+    try {
+        const res = await fetch('/burn', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ history: chatHistory })
+        });
+
+        if (!res.ok) throw new Error(`Ошибка сервера: ${res.status}`);
+
+        // 3. ПОЛУЧАЕМ КИЛЧАТ ИЗ ЗАГОЛОВКА
+        const styleFromHeader = res.headers.get('X-Style-Class');
+        if (styleFromHeader) {
+            msgDiv.className = `msg ai ${styleFromHeader}`;
+        }
+
+        // 4. ЧИТАЕМ СТРИМ (ПОТОК)
+        const reader = res.body.getReader();
+        const decoder = new TextDecoder();
+        let fullReplyText = "";
+
+        while (true) {
+            const { done, value } = await reader.read();
+            if (done) break;
+
+            // Декодируем чанк (кусочек) данных
+            const chunk = decoder.decode(value, { stream: true });
+            fullReplyText += chunk;
+
+            // 5. ОБНОВЛЯЕМ ТЕКСТ В РЕАЛЬНОМ ВРЕМЕНИ
+            // Заменяем переносы строк на <br> для HTML
+            msgDiv.innerHTML = fullReplyText.replace(/\n/g, '<br>');
+            
+            // Авто-скролл вниз при печати каждой буквы
+            flow.scrollTop = flow.scrollHeight;
+        }
+
+        // 6. Добавляем финальный ответ в историю
+        chatHistory.push({ role: "assistant", content: fullReplyText });
+
+        // Чистим историю, если длинная (оставляем последние 10)
+        if (chatHistory.length > 11) { 
+            chatHistory.splice(1, 2); 
+        }
+
+    } catch (error) {
+        console.error('Критическая ошибка:', error);
+        msgDiv.innerHTML = `<span style="color: #ff4d30;">⚠️ Ошибка соединения с сервером.</span>`;
+    }
+}
+
+// Отправка по Enter
+document.getElementById('userInput').addEventListener('keypress', function (e) {
+    if (e.key === 'Enter') {
+        send();
+    }
+});
+
+function toggleSidebar() {
+    const sidebar = document.querySelector('.sidebar');
+    sidebar.classList.toggle('active');
+}
+
+// Закрывать сайдбар при клике на любой пункт меню (чтобы не мешал)
+document.querySelectorAll('.sidebar a, .sidebar button').forEach(item => {
+    item.addEventListener('click', () => {
+        document.querySelector('.sidebar').classList.remove('active');
+    });
+});
+
+
+    </script>
+</body>
+</html>

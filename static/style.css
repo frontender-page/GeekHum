@@ -1,0 +1,569 @@
+@import url('https://fonts.googleapis.com/css2?family=Manrope:wght@400;700;800&display=swap');
+
+/* --- ОБЩИЕ СТИЛИ --- */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Manrope', sans-serif;
+}
+
+body {
+    background-color: #040C18;
+    color: #fff;
+    overflow-x: hidden;
+}
+
+/* Класс для центрирования регистрации/входа */
+body.auth-page {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    background: radial-gradient(circle at 50% 50%, rgba(0, 40, 83, 0.8) 0%, rgba(4, 12, 24, 1) 100%);
+    overflow: hidden;
+}
+
+/* --- Шапка и Первый экран (Главная) --- */
+.hero-section {
+    min-height: 100vh;
+    padding: 2rem 6rem;
+    background: radial-gradient(circle at 3% 25%, rgba(0, 40, 83, 1) 0%, rgba(4, 12, 24, 1) 100%);
+    display: flex;
+    flex-direction: column;
+}
+
+.navbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-bottom: 4rem;
+}
+
+.logo {
+    font-weight: 800;
+    font-size: 1.5rem;
+    cursor: pointer;
+    text-decoration: none;
+    color: #fff;
+}
+
+.nav-links {
+    display: flex;
+    list-style: none;
+    gap: 2.5rem;
+}
+
+.nav-links a {
+    text-decoration: none;
+    color: #fff;
+    font-weight: 500;
+    transition: 0.3s;
+}
+.nav-links a:hover { color: #AE67FA; }
+
+.auth-buttons .sign-in {
+    text-decoration: none;
+    color: #fff;
+    margin-right: 1.5rem;
+}
+
+.sign-up {
+    background: #FF4820;
+    padding: 0.8rem 2rem;
+    border-radius: 5px;
+    text-decoration: none;
+    color: white;
+    font-weight: bold;
+}
+/* Добавь это в конец static/style.css */
+.navbar {
+    padding: 2rem 6rem; /* Фиксируем отступы, чтобы они не зависели от родителя */
+    width: 100%;
+    top: 0;
+    left: 0;
+    box-sizing: border-box;
+}
+
+/* Чтобы на контентных страницах (как API) фон не пропадал */
+.header-bg-fix {
+    background: radial-gradient(circle at 3% 25%, rgba(0, 40, 83, 1) 0%, rgba(4, 12, 24, 1) 100%);
+}
+
+/* Базовый стиль ответа AI */
+.msg.ai {
+    padding: 15px;
+    border-radius: 8px;
+    margin: 10px 0;
+    background: rgba(255, 255, 255, 0.05);
+    border-left: 4px solid transparent;
+}
+
+/* Те самые килчаты */
+.common-style { border-left-color: #81AFDD !important; }
+
+.rare-style { 
+    border-left-color: #56b6c2 !important; 
+    color: #56b6c2; 
+}
+
+.mythic-style { 
+    border-left-color: #FF4820 !important; 
+    background: linear-gradient(90deg, rgba(255, 72, 32, 0.1), transparent) !important;
+    box-shadow: 0 0 15px rgba(255, 72, 32, 0.2);
+    font-weight: bold;
+}
+
+/* Контент Hero */
+.hero-content {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 2rem;
+    flex-grow: 1;
+}
+
+.hero-text {
+    flex: 1;
+}
+
+.gradient-text {
+    background: linear-gradient(89.97deg, #AE67FA 1.84%, #F49867 102.67%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    font-size: 3.8rem;
+    font-weight: 800;
+    line-height: 4.8rem;
+    margin-bottom: 1.5rem;
+}
+
+.hero-text p {
+    color: #81AFDD;
+    line-height: 1.8rem;
+    margin-bottom: 2.5rem;
+    max-width: 500px;
+    font-size: 1.1rem;
+}
+
+.input-group {
+    display: flex;
+    margin-bottom: 2rem;
+}
+
+.input-group input {
+    background: #052D56;
+    border: none;
+    padding: 1.5rem;
+    color: white;
+    width: 65%;
+    border-radius: 5px 0 0 5px;
+    outline: none;
+    font-size: 1rem;
+}
+
+.btn-get-started {
+    background: #FF4820;
+    border: none;
+    color: white;
+    padding: 1rem 2rem;
+    border-radius: 0 5px 5px 0;
+    cursor: pointer;
+    font-weight: bold;
+    font-size: 1rem;
+    height: 70px;
+}
+
+/* Статистика пользователей */
+.users-stat {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+}
+
+.user-avatars {
+    display: flex;
+}
+
+.user-avatars img {
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    border: 2px solid #040C18;
+    margin-left: -12px;
+}
+
+.user-avatars img:first-child { margin-left: 0; }
+
+.users-stat p {
+    font-size: 0.85rem;
+    color: #fff;
+}
+
+/* Визуализация ИИ */
+.hero-image {
+    flex: 1;
+    display: flex;
+    justify-content: flex-end;
+    position: relative;
+}
+
+.ai-face-glow {
+    width: 450px;
+    height: 450px;
+    background: radial-gradient(circle, rgba(174,103,250,0.2) 0%, rgba(4,12,24,0) 70%);
+    border: 1px dashed rgba(129, 175, 221, 0.2);
+    border-radius: 30% 70% 70% 30% / 30% 30% 70% 70%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    animation: morph 8s ease-in-out infinite;
+}
+
+@keyframes morph {
+    0% { border-radius: 30% 70% 70% 30% / 30% 30% 70% 70%; }
+    50% { border-radius: 50% 50% 30% 70% / 50% 60% 40% 50%; }
+    100% { border-radius: 30% 70% 70% 30% / 30% 30% 70% 70%; }
+}
+
+/* --- Партнеры --- */
+.partners {
+    display: flex;
+    justify-content: flex-start;
+    align-items: center;
+    gap: 4rem;
+    margin-top: 2rem;
+    padding-bottom: 2rem;
+}
+
+.partners span {
+    font-weight: bold;
+    font-size: 1.1rem;
+    color: #fff;
+    opacity: 0.7;
+}
+
+/* --- Секция О нас (Geekhub) --- */
+.about-section {
+    padding: 10rem 6rem;
+    background: #040C18;
+}
+
+.about-container {
+    background: radial-gradient(circle at 0% 0%, #07325F 0%, #040C18 100%);
+    padding: 4rem;
+    border-radius: 10px;
+}
+
+.about-header {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 5rem;
+}
+
+.about-header h2 {
+    font-size: 2.2rem;
+    max-width: 400px;
+    position: relative;
+}
+
+.about-header h2::before {
+    content: "";
+    position: absolute;
+    top: -15px;
+    width: 50px;
+    height: 3px;
+    background: linear-gradient(89.97deg, #AE67FA, #F49867);
+}
+
+.about-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 3rem;
+}
+
+.card h3 {
+    font-size: 1.5rem;
+    margin-bottom: 1.5rem;
+    position: relative;
+}
+
+.card h3::before {
+    content: "";
+    position: absolute;
+    top: -10px;
+    width: 38px;
+    height: 3px;
+    background: linear-gradient(89.97deg, #AE67FA, #F49867);
+}
+.card p {
+    color: #81AFDD;
+    line-height: 1.7rem;
+}
+
+/* --- Финальный блок регистрации --- */
+ /* --- Финальный блок (CTA) --- */
+
+/* Кнопка "Начать" */
+
+
+.btn-black:hover { 
+    transform: scale(1.05); 
+    background: #222;
+}
+
+/* Стилизация кнопки */
+
+
+/* Адаптив для мобилок */
+
+
+.btn-black:hover { transform: scale(1.05); }
+
+/* --- СТИЛИ ДЛЯ РЕГИСТРАЦИИ (ВНУТРИ КОНТЕЙНЕРА) --- */
+.blur-bg {
+    position: absolute;
+    width: 400px;
+    height: 400px;
+    background: #AE67FA;
+    filter: blur(150px);
+    opacity: 0.15;
+    z-index: -1;
+    top: 10%;
+    left: 10%;
+}
+
+.signup-container {
+    background: rgba(5, 45, 86, 0.4);
+    backdrop-filter: blur(10px);
+    padding: 3rem;
+    border-radius: 15px;
+    border: 1px solid rgba(129, 175, 221, 0.1);
+    width: 100%;
+    max-width: 450px;
+    text-align: center;
+    box-shadow: 0 20px 40px rgba(0,0,0,0.4);
+}
+
+.signup-container .logo {
+    font-size: 1.8rem;
+    margin-bottom: 2rem;
+    display: block;
+}
+
+.signup-container h2 {
+    font-size: 2rem;
+    margin-bottom: 0.5rem;
+    background: linear-gradient(89.97deg, #AE67FA 1.84%, #F49867 102.67%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+p.subtitle {
+    color: #81AFDD;
+    font-size: 0.9rem;
+    margin-bottom: 2.5rem;
+}
+
+.form-group {
+    margin-bottom: 1.5rem;
+    text-align: left;
+}
+
+.form-group label {
+    display: block;
+    color: #81AFDD;
+    font-size: 0.85rem;
+    margin-bottom: 0.5rem;
+    padding-left: 5px;
+}
+
+/* Инпуты именно внутри формы регистрации */
+.signup-container input {
+    width: 100%;
+    background: #052D56;
+    border: 1px solid rgba(129, 175, 221, 0.2);
+    padding: 1rem;
+    border-radius: 8px;
+    color: #fff;
+    outline: none;
+    transition: 0.3s;
+}
+
+.signup-container input:focus {
+    border-color: #AE67FA;
+    box-shadow: 0 0 10px rgba(174, 103, 250, 0.2);
+}
+
+.btn-register {
+    width: 100%;
+    background: #FF4820;
+    color: white;
+    border: none;
+    padding: 1rem;
+    border-radius: 8px;
+    font-size: 1rem;
+    font-weight: bold;
+    cursor: pointer;
+    margin-top: 1rem;
+    transition: 0.3s;
+}
+
+.btn-register:hover {
+    background: #e63e19;
+    transform: translateY(-2px);
+}
+
+.footer-links {
+    margin-top: 2rem;
+    font-size: 0.85rem;
+    color: #81AFDD;
+}
+
+.footer-links a {
+    color: #F49867;
+    text-decoration: none;
+    font-weight: bold;
+}
+
+.footer-links a:hover {
+    text-decoration: underline;
+}
+
+/* --- Адаптивность --- */
+@media (max-width: 900px) {
+    .hero-section, .about-section, .cta-section { padding: 2rem; }
+    .hero-content { flex-direction: column; text-align: center; }
+    .hero-image { display: none; }
+    .about-header { flex-direction: column; gap: 2rem; }
+    .cta-card { flex-direction: column; gap: 2rem; text-align: center; }
+    .gradient-text { font-size: 2.5rem; line-height: 3.5rem; }
+}
+
+@media (max-width: 480px) {
+    .signup-container {
+        margin: 1rem;
+        padding: 2rem;
+    }
+}
+/* --- ОБЩИЙ АДАПТИВ ДЛЯ ГЛАВНОЙ --- */
+
+@media (max-width: 1024px) {
+    .hero-content {
+        flex-direction: column; /* Текст теперь над картинкой */
+        text-align: center;
+        gap: 40px;
+    }
+
+    .hero-text {
+        max-width: 100%;
+    }
+
+    .input-group {
+        justify-content: center; /* Центрируем инпут на планшетах */
+    }
+
+    .hero-image {
+        display: flex;
+        justify-content: center;
+    }
+}
+
+@media (max-width: 768px) {
+    /* 1. ХЕДЕР (Убираем кашу) */
+    .nav-links, .auth-buttons {
+        display: none; /* Скрываем, тут должен быть бургер */
+    }
+
+    .navbar {
+        justify-content: center; /* Центрируем лого, пока нет бургер-кнопки */
+        padding: 20px;
+    }
+
+    /* 2. ТЕКСТ И ЗАГОЛОВКИ */
+    .gradient-text {
+        font-size: 2.2rem !important; /* Уменьшаем гигантский заголовок */
+        line-height: 1.1;
+    }
+
+    .hero-text p {
+        font-size: 1rem;
+        padding: 0 10px;
+    }
+
+    /* 3. ИНПУТ (Чтобы не вылезал) */
+    .input-group {
+        flex-direction: column; /* Инпут и кнопка друг под другом */
+        width: 100%;
+        padding: 0 20px;
+    }
+
+    .input-group input {
+        width: 100% !important;
+        border-radius: 10px !important;
+        margin-bottom: 10px;
+    }
+
+    .btn-get-started {
+        width: 100%;
+        border-radius: 10px !important;
+    }
+
+    /* 4. СЕКЦИЯ PARTNERS (Чтобы не было скролла) */
+    .partners {
+        flex-wrap: wrap; /* Разрешаем перенос логотипов */
+        justify-content: center;
+        gap: 20px;
+        padding: 20px;
+    }
+
+    .partners span {
+        font-size: 1.2rem;
+    }
+
+    /* 5. КАРТОЧКИ (About) */
+    .about-grid {
+        grid-template-columns: 1fr !important; /* Все карточки в одну колонку */
+        gap: 20px;
+        padding: 0 15px;
+    }
+
+    /* 6. РОЗОВЫЙ БЛОК (CTA Section) - ФИКС ТВОЕГО СКРИНА */
+    .cta-card {
+        flex-direction: column; /* Текст и кнопка в колонку */
+        text-align: center;
+        width: 95% !important;
+        margin: 20px auto !important;
+        padding: 30px 20px !important;
+        box-sizing: border-box; /* Чтобы паддинги не расширяли блок */
+    }
+
+    .cta-btn-container {
+        margin-top: 20px;
+        width: 100%;
+    }
+
+    .btn-black {
+        width: 100%;
+        display: block;
+        padding: 15px;
+    }
+
+    /* ФИКС СТАТИСТИКИ АВАТАРОВ */
+    .users-stat {
+        flex-direction: column;
+        gap: 10px;
+    }
+}
+
+/* ФИКС ДЛЯ САМЫХ МАЛЕНЬКИХ ЭКРАНОВ (iPhone SE и т.д.) */
+@media (max-width: 480px) {
+    .gradient-text {
+        font-size: 1.8rem !important;
+    }
+    
+    .hero-image img {
+        width: 100% !important;
+    }
+}
